@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Listless</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════════
+       TOKENS
+    ═══════════════════════════════════════════ */
+    :root {
+      --bg:        #1a1f2e;
+      --bg-dark:   #0a0e17;
+      --surface:   #1e2535;
+      --card:      #2a3142;
+      --card-alt:  #2d1f5e;
+      --border:    #3a4255;
+      --border-hl: #4a3a8a;
+      --purple:    #4a3a8a;
+      --purple-lt: #c8b8ff;
+      --green:     #1a7a3a;
+      --green-lt:  #7ecf9e;
+      --red:       #ef4444;
+      --gold:      #d4a800;
+      --text:      #d0d5e0;
+      --text-dim:  #778899;
+      --text-faint:#8898a8;
+      --white:     #ffffff;
+      --header-h:  clamp(60px, 9vw, 80px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+
+    p { margin: 0; }
+
+    /* ═══════════════════════════════════════════
+       SCREENS (login / register / app)
+    ═══════════════════════════════════════════ */
+    .screen { display: none; }
+    .screen.active { display: flex; }
+
+    /* ───────────────────────────────────────────
+       AUTH SCREEN  (login + register share this)
+    ─────────────────────────────────────────── */
+    #screen-login,
+    #screen-register {
+      min-height: 100vh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        url('https://static.vecteezy.com/system/resources/previews/042/056/318/non_2x/8bit-pixel-art-night-sky-game-space-landscape-vector.jpg')
+        no-repeat center center / cover;
+    }
+
+    .auth-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: clamp(280px, 90vw, 420px);
+      padding: clamp(24px, 6vw, 48px) clamp(20px, 6vw, 40px);
+      border-radius: 16px;
+      background: rgba(10,14,23,0.55);
+      border: 2px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      gap: 0;
+    }
+
+    .auth-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 28px;
+    }
+
+    .auth-logo img { width: 56px; height: 56px; }
+
+    .auth-logo h1 {
+      margin: 0;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.6rem, 6vw, 2.2rem);
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: 4px;
+      text-shadow: 0 0 24px rgba(74,58,138,.9);
+    }
+
+    .auth-tab-row {
+      display: flex;
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border-radius: 8px;
+      padding: 3px;
+      margin-bottom: 22px;
+      gap: 3px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: rgba(255,255,255,0.5);
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.6rem, 2vw, 0.72rem);
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+
+    .auth-tab.active {
+      background: var(--purple);
+      color: var(--white);
+    }
+
+    .auth-field {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .auth-field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .auth-field input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 2px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.07);
+      color: var(--white);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color .2s;
+      min-height: 44px;
+    }
+
+    .auth-field input:focus { border-color: var(--purple-lt); }
+    .auth-field input::placeholder { color: rgba(255,255,255,0.25); }
+
+    .auth-error {
+      width: 100%;
+      min-height: 20px;
+      font-size: 0.8rem;
+      color: var(--red);
+      font-weight: 700;
+      letter-spacing: .5px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .auth-success {
+      width: 100%;
+      min-height: 20px;
+      font-size: 0.8rem;
+      color: var(--green-lt);
+      font-weight: 700;
+      letter-spacing: .5px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .btn-auth {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(116,178,228,0.3);
+      border: 2px solid rgba(255,255,255,0.3);
+      color: var(--white);
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.65rem, 2vw, 0.8rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: background .2s, box-shadow .2s;
+      min-height: 48px;
+      touch-action: manipulation;
+    }
+
+    .btn-auth:hover {
+      background: rgba(116,178,228,0.45);
+      box-shadow: 0 5px 30px rgba(116,178,228,0.3);
+    }
+
+    /* ═══════════════════════════════════════════
+       APP SCREEN
+    ═══════════════════════════════════════════ */
+    #screen-app {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--bg-dark);
+      border-bottom: 2px solid #1a2740;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 97%;
+      height: var(--header-h);
+      position: fixed;
+      top: 0;
+      border-radius: 0 0 12px 12px;
+      z-index: 10;
+      padding: 0 clamp(12px,3vw,28px) 0 clamp(14px,4vw,50px);
+    }
+
+    .logo { display: flex; align-items: center; gap: clamp(8px,2.5vw,25px); min-width: 0; }
+    .logo img { width: clamp(30px,5.5vw,50px); height: clamp(30px,5.5vw,50px); flex-shrink: 0; }
+    .logo p {
+      color: var(--text);
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.85rem,2.8vw,1.5rem);
+      text-shadow: 0 0 20px rgba(74,58,138,.7);
+      letter-spacing: clamp(1px,.5vw,3px);
+      white-space: nowrap;
+    }
+
+    .headerRight { display: flex; align-items: center; gap: clamp(8px,1.8vw,14px); flex-shrink: 0; }
+
+    .levelBadge {
+      width: clamp(38px,6.5vw,55px); height: clamp(38px,6.5vw,55px);
+      background: var(--card-alt);
+      border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 3px solid var(--purple);
+      flex-shrink: 0;
+    }
+    .badge-label { color: #ccc; font-size: clamp(0.42rem,1vw,0.6rem); font-weight: 700; }
+    .badge-value { color: var(--white); font-size: clamp(0.7rem,1.6vw,1rem); font-weight: 900; font-family: 'Orbitron', sans-serif; }
+
+    .questTracker { display: flex; flex-direction: column; gap: 4px; }
+    .tracker-count { color: #bbb; line-height: 1; }
+    .tracker-count strong { font-size: clamp(0.85rem,1.8vw,1.1rem); }
+    .tracker-count small  { opacity: .6; font-size: clamp(0.6rem,1.2vw,0.8rem); }
+
+    .segBar {
+      width: clamp(70px,14vw,130px); height: 10px;
+      background: rgba(40,50,70,.6);
+      border: 2px solid rgba(255,255,255,.15);
+      border-radius: 4px;
+      display: flex; padding: 2px; gap: 2px;
+    }
+    .seg { flex: 1; height: 100%; background: rgba(255,255,255,.08); border-radius: 2px; transition: background .3s; }
+    .seg.active { background: var(--green-lt); box-shadow: 0 0 4px var(--green-lt); }
+
+    /* logout button */
+    .btn-logout {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--text-dim);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.5rem,1.2vw,0.65rem);
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: border-color .2s, color .2s;
+      white-space: nowrap;
+      min-height: 34px;
+      touch-action: manipulation;
+    }
+    .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+    /* MAIN */
+    main {
+      width: 97%;
+      margin-top: calc(var(--header-h) + 12px);
+      padding: clamp(12px,3vw,24px);
+      background: var(--surface);
+      border-radius: 10px;
+      display: flex; flex-direction: column;
+      gap: clamp(14px,3vw,20px);
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      font-size: clamp(9px,1.5vw,11px);
+      font-weight: 700; letter-spacing: 2px;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      font-family: 'Orbitron', sans-serif;
+      text-transform: uppercase;
+    }
+
+    /* TOP ROW */
+    .topRow { display: flex; gap: clamp(12px,3vw,3%); }
+    .questBox { flex: 3; min-width: 0; }
+    .rollBox  { flex: 2; min-width: 0; }
+
+    /* QUEST CARD */
+    .questCard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(14px,4%,24px);
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+      height: 100%;
+    }
+    .questTop { display: flex; align-items: center; gap: 12px; }
+    .questTop img { width: clamp(34px,5.5vw,50px); height: clamp(34px,5.5vw,50px); object-fit: contain; flex-shrink: 0; }
+    .quest-title { color: var(--text); font-size: clamp(0.85rem,1.8vw,1rem); line-height: 1.45; }
+
+    .tag { font-size: clamp(9px,1.4vw,11px); padding: 3px 10px; border-radius: 4px; }
+    .tag-timer { color: var(--red); font-weight: 700; }
+
+    /* BUTTONS */
+    .btn {
+      border: none;
+      padding: clamp(10px,2.2vw,13px) 20px;
+      border-radius: 8px;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.85rem,1.8vw,1rem);
+      cursor: pointer;
+      width: 100%;
+      letter-spacing: 1px;
+      margin-top: 6px;
+      transition: background .2s, box-shadow .2s;
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+    .btn-complete { background: var(--green); color: #e0e0e0; }
+    .btn-complete:hover { background: #145a2a; }
+    .btn-complete:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ROLL CARD */
+    .rollCard {
+      background: var(--card-alt);
+      border-radius: 12px;
+      padding: clamp(16px,5%,28px) clamp(12px,4%,20px);
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 8px;
+      box-shadow: 0 4px 14px rgba(30,20,60,.5);
+    }
+    .rollCard img { width: clamp(34px,5vw,46px); height: clamp(34px,5vw,46px); object-fit: contain; opacity: .75; }
+    .rollCardText { flex: 1; }
+    .roll-label { font-size: clamp(10px,1.5vw,12px); font-weight: 700; color: var(--purple-lt); letter-spacing: 1px; font-family: 'Orbitron', sans-serif; }
+    .roll-hint  { font-size: clamp(9px,1.3vw,11px); color: rgba(200,185,255,.65); }
+
+    .btn-roll { background: #e0e0e0; color: var(--card-alt); }
+    .btn-roll:hover { background: var(--purple-lt); }
+    .btn-roll:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* CATEGORIES */
+    .catGrid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: clamp(8px,2vw,16px);
+      width: 100%;
+    }
+    .catCard {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(10px,3%,18px) clamp(6px,2%,12px);
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      cursor: pointer;
+      font-family: 'Rajdhani', sans-serif;
+      box-shadow: 0 2px 6px rgba(0,0,0,.2);
+      color: inherit;
+      transition: border-color .2s, background .2s, box-shadow .2s;
+      min-height: 80px;
+      touch-action: manipulation;
+    }
+    .catCard:hover { border-color: var(--border-hl); box-shadow: 0 2px 12px rgba(80,60,140,.2); }
+    .catCard.catCard-active { border-color: var(--border-hl); background: #332a5e; box-shadow: 0 2px 12px rgba(80,60,140,.4); }
+    .catCard img { width: clamp(26px,4.5vw,38px); height: clamp(26px,4.5vw,38px); object-fit: contain; }
+    .cat-name  { font-weight: 700; color: #c0c8d8; font-size: clamp(0.7rem,1.5vw,0.9rem); }
+    .cat-avail { font-size: clamp(9px,1.2vw,11px); color: var(--green-lt); font-weight: 700; }
+
+    /* TIP */
+    .tipCard {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: clamp(12px,3%,20px);
+      display: flex; align-items: center; gap: clamp(10px,2.5vw,20px);
+      box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    }
+    .tipCard img { width: clamp(38px,7vw,68px); height: clamp(38px,7vw,68px); object-fit: contain; flex-shrink: 0; }
+    .tip-label { font-size: clamp(0.6rem,1.2vw,0.78rem); font-weight: 700; color: var(--gold); margin-bottom: 4px; letter-spacing: 1px; font-family: 'Orbitron', sans-serif; }
+    .tip-text  { font-size: clamp(10px,1.4vw,12px); color: var(--text-faint); }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: clamp(16px,4vw,30px); left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--card-alt); color: var(--purple-lt);
+      border: 1px solid var(--border-hl); border-radius: 8px;
+      padding: 10px 20px;
+      font-family: 'Orbitron', sans-serif; font-size: clamp(0.6rem,1.4vw,0.78rem);
+      letter-spacing: 1px; opacity: 0;
+      transition: transform .35s, opacity .35s;
+      z-index: 100; white-space: nowrap; max-width: 90vw;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* LEVEL UP BANNER */
+    #levelBanner {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.75);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; opacity: 0; pointer-events: none;
+      transition: opacity .4s; padding: 20px;
+    }
+    #levelBanner.show { opacity: 1; pointer-events: all; }
+    .bannerBox {
+      background: var(--card-alt); border: 2px solid var(--purple);
+      border-radius: 16px; padding: clamp(24px,6vw,48px) clamp(20px,8vw,64px);
+      text-align: center; box-shadow: 0 0 60px rgba(74,58,138,.6);
+      width: 100%; max-width: 480px;
+    }
+    .bannerBox h2 { font-family: 'Orbitron', sans-serif; color: var(--purple-lt); font-size: clamp(1.2rem,4vw,2rem); margin: 0 0 8px; }
+    .bannerBox p  { color: var(--text); font-size: clamp(0.9rem,2vw,1.1rem); margin-bottom: 20px; }
+    .btn-dismiss {
+      background: var(--purple); color: var(--white); border: none;
+      padding: 12px 30px; border-radius: 8px;
+      font-family: 'Orbitron', sans-serif; font-size: clamp(0.6rem,1.4vw,0.78rem);
+      letter-spacing: 1px; cursor: pointer; transition: background .2s; min-height: 44px;
+    }
+    .btn-dismiss:hover { background: #5a4aaa; }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      .topRow { flex-direction: column; }
+      .questBox, .rollBox { flex: none; }
+      .rollCard { flex-direction: row; text-align: left; justify-content: flex-start; gap: 14px; padding: 16px; }
+      .rollCard img { width: 38px; height: 38px; }
+      .catGrid { grid-template-columns: repeat(2,1fr); }
+    }
+
+    @media (max-width: 480px) {
+      header { height: 58px; }
+      main { margin-top: 70px; padding: 12px; border-radius: 8px; }
+      .tracker-count small { display: none; }
+      .segBar { width: 80px; }
+      .catCard { min-height: 90px; padding: 14px 8px; }
+      .tipCard { flex-direction: column; text-align: center; }
+      .tipCard img { width: 46px; height: 46px; }
+    }
+
+    @media (max-width: 360px) {
+      .logo p { display: none; }
+      .segBar  { display: none; }
+    }
+
+    @media (min-width: 1200px) {
+      header, main { width: 94%; max-width: 1400px; }
+    }
+
+    @media (hover: none) {
+      .btn-complete:hover { background: var(--green); }
+      .btn-roll:hover     { background: #e0e0e0; }
+      .catCard:hover      { border-color: var(--border); }
+    }
+
+    .btn:active    { opacity: .8; transform: scale(.98); }
+    .catCard:active { opacity: .85; transform: scale(.97); }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     LOGIN SCREEN
+════════════════════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <img src="https://cdn-icons-png.flaticon.com/256/8194/8194907.png" alt="logo">
+      <h1>Listless</h1>
+    </div>
+
+    <div class="auth-tab-row">
+      <button class="auth-tab active" onclick="showScreen('login')">LOGIN</button>
+      <button class="auth-tab"        onclick="showScreen('register')">REGISTER</button>
+    </div>
+
+    <div class="auth-field">
+      <label>USERNAME</label>
+      <input id="login-user" type="text" placeholder="Enter username" autocomplete="username">
+    </div>
+    <div class="auth-field">
+      <label>PASSWORD</label>
+      <input id="login-pass" type="password" placeholder="Enter password" autocomplete="current-password">
+    </div>
+
+    <div class="auth-error"   id="login-error"></div>
+    <button class="btn-auth" onclick="doLogin()">⚔ ENTER THE QUEST</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     REGISTER SCREEN
+════════════════════════════════════════════ -->
+<div id="screen-register" class="screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <img src="https://cdn-icons-png.flaticon.com/256/8194/8194907.png" alt="logo">
+      <h1>Listless</h1>
+    </div>
+
+    <div class="auth-tab-row">
+      <button class="auth-tab"        onclick="showScreen('login')">LOGIN</button>
+      <button class="auth-tab active" onclick="showScreen('register')">REGISTER</button>
+    </div>
+
+    <div class="auth-field">
+      <label>USERNAME</label>
+      <input id="reg-user" type="text" placeholder="Choose a username" autocomplete="username">
+    </div>
+    <div class="auth-field">
+      <label>PASSWORD</label>
+      <input id="reg-pass" type="password" placeholder="Choose a password" autocomplete="new-password">
+    </div>
+    <div class="auth-field">
+      <label>CONFIRM PASSWORD</label>
+      <input id="reg-pass2" type="password" placeholder="Repeat password" autocomplete="new-password">
+    </div>
+
+    <div class="auth-error"   id="reg-error"></div>
+    <div class="auth-success" id="reg-success"></div>
+    <button class="btn-auth" onclick="doRegister()">🎲 CREATE ACCOUNT</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     APP SCREEN
+════════════════════════════════════════════ -->
+<div id="screen-app" class="screen">
+
+  <!-- LEVEL UP BANNER -->
+  <div id="levelBanner">
+    <div class="bannerBox">
+      <h2>⚔ LEVEL UP!</h2>
+      <p id="bannerText">You reached a new level!</p>
+      <button class="btn-dismiss" onclick="dismissBanner()">CONTINUE</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <header>
+    <div class="logo">
+      <img src="https://cdn-icons-png.flaticon.com/256/8194/8194907.png" alt="Listless logo">
+      <p>Listless</p>
+    </div>
+
+    <div class="headerRight">
+      <div class="levelBadge">
+        <p class="badge-label">Lv.</p>
+        <p class="badge-value" id="lvDisplay">1</p>
+      </div>
+
+      <div class="questTracker">
+        <p class="tracker-count">
+          <strong id="completedDisplay">0</strong><small> / 10</small>
+        </p>
+        <div class="segBar" id="segBar">
+          <div class="seg"></div><div class="seg"></div><div class="seg"></div>
+          <div class="seg"></div><div class="seg"></div><div class="seg"></div>
+          <div class="seg"></div><div class="seg"></div><div class="seg"></div>
+          <div class="seg"></div>
+        </div>
+      </div>
+
+      <button class="btn-logout" onclick="doLogout()">LOGOUT</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="topRow">
+      <!-- CURRENT QUEST -->
+      <section class="questBox">
+        <p class="section-label">CURRENT SIDE QUEST</p>
+        <div class="questCard">
+          <div class="questTop">
+            <img src="https://cdn-icons-png.flaticon.com/256/724/724715.png" alt="Quest icon">
+            <p class="quest-title" id="questTitle">No quest active — roll one below!</p>
+          </div>
+          <div class="questTags">
+            <p class="tag tag-timer" id="timerTag">⏰ Ready to roll!</p>
+          </div>
+          <button class="btn btn-complete" id="completeBtn" onclick="completeQuest()" disabled>✓ COMPLETE QUEST</button>
+        </div>
+      </section>
+
+      <!-- ROLL -->
+      <section class="rollBox">
+        <p class="section-label">NEED SOMETHING NEW?</p>
+        <div class="rollCard">
+          <img src="https://cdn-icons-png.flaticon.com/256/2058/2058703.png" alt="Dice icon">
+          <div class="rollCardText">
+            <p class="roll-label">GET A RANDOM SIDE QUEST</p>
+            <p class="roll-hint">Can't find the right quest? Roll for a new one!</p>
+          </div>
+        </div>
+        <button class="btn btn-roll" id="rollBtn" onclick="rollQuest()">🎲 ROLL QUEST</button>
+      </section>
+    </div>
+
+    <!-- CATEGORIES -->
+    <p class="section-label">SIDE QUEST CATEGORIES</p>
+    <div class="catGrid">
+      <button class="catCard" id="cat-social"    onclick="selectCat('social')">
+        <img src="https://cdn-icons-png.flaticon.com/256/1019/1019607.png" alt="Social">
+        <p class="cat-name">Social</p><p class="cat-avail">20 Available</p>
+      </button>
+      <button class="catCard" id="cat-physical"  onclick="selectCat('physical')">
+        <img src="https://cdn-icons-png.flaticon.com/256/2936/2936886.png" alt="Physical">
+        <p class="cat-name">Physical</p><p class="cat-avail">20 Available</p>
+      </button>
+      <button class="catCard" id="cat-mental"    onclick="selectCat('mental')">
+        <img src="https://cdn-icons-png.flaticon.com/256/2784/2784461.png" alt="Mental">
+        <p class="cat-name">Mental</p><p class="cat-avail">20 Available</p>
+      </button>
+      <button class="catCard" id="cat-lifestyle" onclick="selectCat('lifestyle')">
+        <img src="https://cdn-icons-png.flaticon.com/256/1067/1067555.png" alt="Lifestyle">
+        <p class="cat-name">Lifestyle</p><p class="cat-avail">20 Available</p>
+      </button>
+    </div>
+
+    <!-- TIP -->
+    <div class="tipCard">
+      <img src="https://cdn-icons-png.flaticon.com/256/1021/1021238.png" alt="Tip icon">
+      <div>
+        <p class="tip-label">TIP</p>
+        <p class="tip-text">Small steps every day lead to big changes. You've got this!</p>
+      </div>
+    </div>
+  </main>
+
+</div><!-- /screen-app -->
+
+<script>
+// ═══════════════════════════════════════════
+// QUESTS DATA
+// ═══════════════════════════════════════════
+const QUESTS = {
+  Social: [
+    "Pretend you're a tourist in your own city and ask locals for directions in broken English",
+    "Start a conversation using only questions for 5 minutes",
+    "Act like you're filming a documentary about everyday life and interview someone",
+    "Send a cryptic message to a friend and refuse to explain it",
+    "Speak in metaphors only during one conversation",
+    "Ask someone to teach you something random on the spot",
+    "Swap roles with a friend for an hour (you act like them)",
+    "Apologize to someone for something that never happened",
+    "Narrate your actions out loud while walking near people",
+    "Ask a stranger what they think happens after death",
+    "Compliment someone in an extremely specific and bizarre way",
+    "Try to start a group activity with strangers (like a clap rhythm)",
+    "Talk to someone while pretending gravity is stronger than usual",
+    "Ask someone for life advice but reject all of it dramatically",
+    "Introduce yourself with a fake backstory and stick to it",
+    "Ask people to rate invisible objects you're holding",
+    "Speak in rhymes during a conversation",
+    "Act like you recognize someone who clearly doesn't know you",
+    "Try to convince someone of a harmless absurd idea",
+    "Only respond with movie quotes for 10 minutes"
+  ],
+  Physical: [
+    "Walk backwards for 10 minutes in a safe area",
+    "Try to move like a robot for an entire workout",
+    "Do a workout where every rep is extremely slow-motion",
+    "Balance an object on your head while walking",
+    "Try to mimic animal movements for 5 minutes",
+    "Climb something small like it's a mountain expedition",
+    "Do exercises with one eye closed",
+    "Attempt to walk in a perfectly straight line without looking",
+    "Hold a dramatic pose for as long as possible",
+    "Do a workout in complete silence with no distractions",
+    "Move only in zigzags for 5 minutes",
+    "Try to sit and stand without using your hands",
+    "Walk as if the floor is lava (no stepping on certain colors)",
+    "Do random exercises decided by a dice roll",
+    "Attempt to mirror your own movements in a reflection",
+    "Move as if you're underwater",
+    "Try to freeze every time you hear a sound",
+    "Walk while pretending time is glitching",
+    "Do a full stretch routine with your eyes closed",
+    "Try to imitate a dance style you've never seen before"
+  ],
+  Mental: [
+    "Invent a completely useless language and think in it",
+    "Try to remember your earliest memory in extreme detail",
+    "Imagine a world where gravity randomly turns off and map out survival rules",
+    "Create a conspiracy theory about something mundane",
+    "Try to mentally redesign a common object from scratch",
+    "Think of 10 impossible inventions and explain how they 'work'",
+    "Write a story with no nouns",
+    "Debate yourself from two completely opposite personalities",
+    "Try to recall your entire day backwards",
+    "Invent a new number system",
+    "Imagine you're explaining Earth to an alien species",
+    "Create rules for a game that can't be played",
+    "Try to define something abstract like 'time' without using examples",
+    "Think in images only for 5 minutes",
+    "Make up fake memories and try to believe them briefly",
+    "Imagine your life as a video game and define the mechanics",
+    "Explain a simple concept in the most overly complex way possible",
+    "Try to solve a problem with intentionally bad logic",
+    "Create a map of a place that doesn't exist"
+  ],
+  Lifestyle: [
+    "Swap your entire daily routine order randomly",
+    "Live one day as if you're in a different century",
+    "Only use your non-dominant hand all day",
+    "Eat foods in reverse order (dessert first, etc.)",
+    "Rename everything in your room and use those names",
+    "Set random alarms and change activity each time",
+    "Wear something completely mismatched on purpose",
+    "Reorganize your space based on a weird rule (like color or size only)",
+    "Act as if you're being watched in a reality show",
+    "Write a schedule but intentionally follow it incorrectly",
+    "Communicate minimally for a full day",
+    "Assign 'levels' to daily tasks like a game",
+    "Live a day with zero digital devices",
+    "Flip a coin to decide every decision",
+    "Create a fake persona and live as them for a few hours",
+    "Treat every minor task as a dramatic mission",
+    "Change your walking route every time you move",
+    "Only consume content you normally avoid",
+    "Pretend your home is a completely new environment you must explore",
+    "Document your day as if it's a scientific experiment"
+  ]
+};
+
+const COOLDOWN = 300;
+
+// ═══════════════════════════════════════════
+// SCREEN ROUTING
+// ═══════════════════════════════════════════
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+// USER STORE  (localStorage: listless_users)
+// ═══════════════════════════════════════════
+function getUsers() {
+  return JSON.parse(localStorage.getItem('listless_users') || '[]');
+}
+
+function saveUsers(users) {
+  localStorage.setItem('listless_users', JSON.stringify(users));
+}
+
+// Simple non-cryptographic hash (mirrors password_hash feel; not secure for real servers)
+async function hashPass(pass) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+// ═══════════════════════════════════════════
+// SESSION
+// ═══════════════════════════════════════════
+let currentUser = null;   // username string
+
+function loadSession() {
+  return sessionStorage.getItem('listless_session');
+}
+
+function saveSession(username) {
+  sessionStorage.setItem('listless_session', username);
+}
+
+function clearSession() {
+  sessionStorage.removeItem('listless_session');
+}
+
+// ═══════════════════════════════════════════
+// AUTH — LOGIN
+// ═══════════════════════════════════════════
+async function doLogin() {
+  const username = document.getElementById('login-user').value.trim();
+  const password = document.getElementById('login-pass').value;
+  const errEl    = document.getElementById('login-error');
+  errEl.textContent = '';
+
+  if (!username || !password) { errEl.textContent = 'Both fields are required.'; return; }
+
+  const users = getUsers();
+  const hash  = await hashPass(password);
+  const user  = users.find(u => u.username === username && u.password === hash);
+
+  if (!user) { errEl.textContent = 'Wrong username or password.'; return; }
+
+  currentUser = username;
+  saveSession(username);
+  loadUserState(user);
+  showScreen('app');
+  renderAll();
+  startTimer();
+}
+
+// ═══════════════════════════════════════════
+// AUTH — REGISTER
+// ═══════════════════════════════════════════
+async function doRegister() {
+  const username = document.getElementById('reg-user').value.trim();
+  const pass     = document.getElementById('reg-pass').value;
+  const pass2    = document.getElementById('reg-pass2').value;
+  const errEl    = document.getElementById('reg-error');
+  const okEl     = document.getElementById('reg-success');
+  errEl.textContent = ''; okEl.textContent = '';
+
+  if (!username || !pass || !pass2) { errEl.textContent = 'All fields are required.'; return; }
+  if (pass !== pass2)               { errEl.textContent = 'Passwords do not match.'; return; }
+  if (pass.length < 4)              { errEl.textContent = 'Password must be at least 4 characters.'; return; }
+
+  const users = getUsers();
+  if (users.find(u => u.username === username)) {
+    errEl.textContent = 'Username already taken.'; return;
+  }
+
+  const hash = await hashPass(pass);
+  users.push({ username, password: hash, level: 1, completed: 0, usedQuests: {}, selected: '', currentQuest: '', lastRollTime: null });
+  saveUsers(users);
+
+  okEl.textContent = 'Account created! You can now log in.';
+  document.getElementById('reg-user').value  = '';
+  document.getElementById('reg-pass').value  = '';
+  document.getElementById('reg-pass2').value = '';
+
+  setTimeout(() => showScreen('login'), 1400);
+}
+
+// ═══════════════════════════════════════════
+// LOGOUT
+// ═══════════════════════════════════════════
+function doLogout() {
+  persistUserState();
+  clearSession();
+  currentUser = null;
+  clearInterval(timerInterval);
+  showScreen('login');
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-error').textContent = '';
+}
+
+// ═══════════════════════════════════════════
+// PER-USER STATE
+// ═══════════════════════════════════════════
+let state = {};
+
+function loadUserState(user) {
+  state = {
+    level:        user.level        ?? 1,
+    completed:    user.completed    ?? 0,
+    currentQuest: user.currentQuest ?? '',
+    lastRollTime: user.lastRollTime ?? null,
+    selected:     user.selected     ?? '',
+    usedQuests:   user.usedQuests   ?? {}
+  };
+}
+
+function persistUserState() {
+  if (!currentUser) return;
+  const users = getUsers();
+  const idx   = users.findIndex(u => u.username === currentUser);
+  if (idx === -1) return;
+  Object.assign(users[idx], {
+    level:        state.level,
+    completed:    state.completed,
+    currentQuest: state.currentQuest,
+    lastRollTime: state.lastRollTime,
+    selected:     state.selected,
+    usedQuests:   state.usedQuests
+  });
+  saveUsers(users);
+}
+
+// ═══════════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════════
+let timerInterval = null;
+
+function secondsLeft() {
+  if (!state.lastRollTime) return 0;
+  return Math.max(0, COOLDOWN - (Math.floor(Date.now() / 1000) - state.lastRollTime));
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(tick, 1000);
+  tick();
+}
+
+function tick() {
+  const sLeft       = secondsLeft();
+  const timerTag    = document.getElementById('timerTag');
+  const rollBtn     = document.getElementById('rollBtn');
+  const completeBtn = document.getElementById('completeBtn');
+  if (!timerTag) return;
+
+  if (sLeft > 0) {
+    const m = Math.floor(sLeft / 60), s = sLeft % 60;
+    timerTag.textContent    = `⏳ Next roll in: ${m}m ${String(s).padStart(2,'0')}s`;
+    rollBtn.disabled        = true;
+    completeBtn.disabled    = true;
+  } else {
+    timerTag.textContent    = state.currentQuest ? '⏰ Quest ready to complete!' : '⏰ Ready to roll!';
+    rollBtn.disabled        = false;
+    completeBtn.disabled    = state.currentQuest === '';
+    clearInterval(timerInterval);
+  }
+}
+
+// ═══════════════════════════════════════════
+// CATEGORY SELECT
+// ═══════════════════════════════════════════
+function selectCat(cat) {
+  state.selected = cat;
+  persistUserState();
+  renderCats();
+  showToast('Category: ' + cat.charAt(0).toUpperCase() + cat.slice(1));
+}
+
+function renderCats() {
+  ['social','physical','mental','lifestyle'].forEach(c => {
+    document.getElementById('cat-' + c).classList.toggle('catCard-active', state.selected === c);
+  });
+}
+
+// ═══════════════════════════════════════════
+// ROLL
+// ═══════════════════════════════════════════
+function rollQuest() {
+  if (secondsLeft() > 0)  { showToast('Cooldown active!'); return; }
+  if (!state.selected)    { showToast('Pick a category first!'); return; }
+
+  const cat       = state.selected.charAt(0).toUpperCase() + state.selected.slice(1);
+  const allQuests = QUESTS[cat];
+  if (!state.usedQuests[cat]) state.usedQuests[cat] = [];
+
+  let available = allQuests.filter(q => !state.usedQuests[cat].includes(q));
+  if (available.length === 0) {
+    state.usedQuests[cat] = [];
+    available = [...allQuests];
+    showToast('All quests seen — reshuffling!');
+  }
+
+  const pick            = available[Math.floor(Math.random() * available.length)];
+  state.currentQuest    = pick;
+  state.usedQuests[cat].push(pick);
+  state.lastRollTime    = Math.floor(Date.now() / 1000);
+
+  persistUserState();
+  renderQuest();
+  startTimer();
+}
+
+// ═══════════════════════════════════════════
+// COMPLETE
+// ═══════════════════════════════════════════
+function completeQuest() {
+  if (secondsLeft() > 0 || state.currentQuest === '') return;
+
+  state.completed++;
+  state.currentQuest = '';
+  state.lastRollTime = null;
+
+  let leveledUp = false;
+  if (state.completed >= 10) {
+    state.level++;
+    state.completed = 0;
+    leveledUp = true;
+  }
+
+  persistUserState();
+  renderAll();
+  tick();
+
+  if (leveledUp) {
+    document.getElementById('bannerText').textContent = `You reached Level ${state.level}! Keep going!`;
+    document.getElementById('levelBanner').classList.add('show');
+  } else {
+    showToast('Quest complete! ' + state.completed + '/10 XP');
+  }
+}
+
+function dismissBanner() {
+  document.getElementById('levelBanner').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+function renderQuest() {
+  document.getElementById('questTitle').textContent = state.currentQuest || 'No quest active — roll one below!';
+}
+
+function renderHeader() {
+  document.getElementById('lvDisplay').textContent        = state.level;
+  document.getElementById('completedDisplay').textContent = state.completed;
+  document.querySelectorAll('.seg').forEach((seg, i) => {
+    seg.classList.toggle('active', i < state.completed);
+  });
+}
+
+function renderAll() { renderHeader(); renderQuest(); renderCats(); }
+
+// ═══════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════
+let toastTimeout;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════
+// BOOT — auto-login if session exists
+// ═══════════════════════════════════════════
+(function boot() {
+  const saved = loadSession();
+  if (saved) {
+    const users = getUsers();
+    const user  = users.find(u => u.username === saved);
+    if (user) {
+      currentUser = saved;
+      loadUserState(user);
+      showScreen('app');
+      renderAll();
+      startTimer();
+      return;
+    }
+  }
+  showScreen('login');
+})();
+
+// Enter-key support on auth fields
+document.getElementById('login-pass').addEventListener('keydown',  e => { if (e.key==='Enter') doLogin(); });
+document.getElementById('login-user').addEventListener('keydown',  e => { if (e.key==='Enter') doLogin(); });
+document.getElementById('reg-pass2').addEventListener('keydown',   e => { if (e.key==='Enter') doRegister(); });
+</script>
+</body>
+</html>
